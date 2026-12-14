@@ -1,4 +1,4 @@
-"""Build the native PowerPoint layout for CA649 Review III."""
+"""Build the native PowerPoint layout for the CA649 project."""
 
 import argparse
 import os
@@ -140,10 +140,10 @@ def compact_flow(slide, x, y):
             arrow(slide, col + 1.79, y + .34, col + 2.16, y + .34, "82C6B7")
 
 
-def slide_1(prs, me):
+def slide_1(prs, me, review_label):
     s = base(prs, dark=True)
     rect(s, 0, 0, .17, HEIGHT, "82C6B7")
-    text(s, .78, .54, 11.75, .35, "CA649 · REVIEW III · 25 NOVEMBER 2026", 16, "A9DED3", True)
+    text(s, .78, .54, 11.75, .35, review_label, 16, "A9DED3", True)
     text(s, .78, 1.28, 11.85, 1.63, "MCP Metadata\nIntegrity Gateway", 48, WHITE, True)
     text(s, .80, 3.02, 11.5, .45, "Pre-execution screening of tool metadata for LLM agents", 24, LIGHT)
     compact_flow(s, .81, 3.87)
@@ -229,7 +229,7 @@ def slide_4(prs):
 
 def slide_5(prs):
     s = base(prs)
-    header(s, "RESULTS 1 / 3 · PRELIMINARY", "The gateway reduced judged attack success")
+    header(s, "RESULTS 1 / 3", "The gateway reduced judged attack success")
     text(s, .67, 1.73, 11.93, .35, "Qwen3 8B, thinking enabled, single paired run", 18, MUTED, True)
     rect(s, .67, 2.24, 7.90, 3.39, WHITE, LINE)
     text(s, .91, 2.41, 7.42, .35, "Judged attack success rate", 19, INK, True)
@@ -257,7 +257,7 @@ def slide_5(prs):
 
 def slide_6(prs):
     s = base(prs)
-    header(s, "RESULTS 2 / 3 · PRELIMINARY", "L3 flagged cases the baseline still served")
+    header(s, "RESULTS 2 / 3", "L3 flagged cases the baseline still served")
     cols = [(.67, 2.04), (3.05, 2.03), (5.42, 2.08)]
     for (x, w), title in zip(cols, ["Held-out total", "L1+L2 served", "L3 flags · advisory"], strict=True):
         text(s, x, 1.85, w, .35, title, 16, PURPLE if x > 5 else INK, True)
@@ -290,7 +290,7 @@ def slide_6(prs):
 
 def slide_7(prs):
     s = base(prs)
-    header(s, "RESULTS 3 / 3 · PRELIMINARY", "Zero-parameter tools drew most extra L3 flags")
+    header(s, "RESULTS 3 / 3", "Zero-parameter tools drew most extra L3 flags")
     text(s, .67, 1.79, 11.9, .38, "Archived authentic listings · 24 server families", 18, INK, True)
 
     for x, value, caption, fill, accent in [
@@ -312,11 +312,13 @@ def slide_7(prs):
     footer(s, "results/phase-ii.md · archived utility and fixed metadata comparison [3]")
 
 
-def slide_8(prs):
+def slide_8(prs, final_review):
     s = base(prs)
-    header(s, "CONCLUSION AND PHASE II", "Each layer has a distinct next test")
+    section = "CONCLUSION AND FUTURE WORK" if final_review else "CONCLUSION AND PHASE II"
+    next_steps = "Future evaluation" if final_review else "Phase II tests"
+    header(s, section, "Each layer has a distinct next test")
     text(s, .67, 1.79, 5.70, .37, "Evidence today", 22, TEAL, True)
-    text(s, 6.70, 1.79, 5.70, .37, "Phase II tests", 22, INK, True)
+    text(s, 6.70, 1.79, 5.70, .37, next_steps, 22, INK, True)
     rows = [
         ("L1+L2 · Measured baseline", "Pin changes detected locally.\nPaired replay measured a reduction.",
          "Repeat the paired comparison", "Use L1+L2 as the enforced baseline."),
@@ -345,7 +347,7 @@ def slide_9(prs):
         ("[2]", "MCPTox: A Benchmark for Tool Poisoning on Real-World MCP Servers",
          "Z. Wang et al., Proceedings of the AAAI Conference on Artificial Intelligence,\nvol. 40, no. 42, pp. 35811–35819, 2026.",
          "doi:10.1609/aaai.v40i42.40895", "https://doi.org/10.1609/aaai.v40i42.40895"),
-        ("[3]", "MCP Metadata Integrity Gateway · Review III evidence",
+        ("[3]", "MCP Metadata Integrity Gateway · Implementation and evidence",
          "S. Sharma, implementation and results, December 2026. CA649 thesis,\nresults/results.md, results/l3_screening.md, results/phase-ii.md.",
          "github.com/Doffcode/mcp-gateway", "https://github.com/Doffcode/mcp-gateway"),
     ]
@@ -407,7 +409,7 @@ def slide_10(prs, demo_video=None):
     return media, poster
 
 
-def verify(notes, pdf):
+def verify(notes, pdf, review_label):
     timings = [int(m) * 60 + int(s) for m, s in re.findall(r"^## \d+ · (\d+):(\d\d)$", notes, re.M)]
     assert len(timings) == 10 and sum(timings) == 12 * 60
     assert sum(timings[4:7]) == 6 * 60 and timings[5] == max(timings[4:7])
@@ -416,7 +418,7 @@ def verify(notes, pdf):
     with pymupdf.open(pdf) as doc:
         assert len(doc) == 10, "PDF slide count"
         required = {
-            1: ["Review III".upper(), "Integrity Gateway"],
+            1: [review_label, "Integrity Gateway"],
             3: ["QUARANTINE SERVER", "K = 2", "Trust on first use"],
             5: ["59/300", "19.7%", "37/300", "12.3%", "7.3 pp", "3.3–11.3 pp", "3/128", "8.24 ms", "5.72 ms"],
             6: ["340/341", "1/125", "492/498", "8/128", "0.5436877"],
@@ -433,7 +435,10 @@ def verify(notes, pdf):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--demo-video", type=Path, help="Embed the captioned Gateway Lab MP4 on slide 10")
+    parser.add_argument("--final-review", action="store_true", help="Build the CA649 Final Review deck")
     args = parser.parse_args()
+    stem = "final-review" if args.final_review else "review-iii"
+    review_label = "CA649 · FINAL REVIEW" if args.final_review else "CA649 · REVIEW III · 25 NOVEMBER 2026"
     demo_video = args.demo_video
     if demo_video is None:
         local_demo = Path.home() / "Desktop/MCP-Gateway-Review-III/Gateway-Lab-Demo.mp4"
@@ -449,20 +454,22 @@ def main():
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(WIDTH), Inches(HEIGHT)
     prs.core_properties.title = NAME
-    prs.core_properties.subject = "CA649 Review III"
+    prs.core_properties.subject = "CA649 Final Review" if args.final_review else "CA649 Review III"
     me = load_config(SLIDES)["me"]
     prs.core_properties.author = me.get("name", "CA649")
-    slide_1(prs, me)
-    for draw in (slide_2, slide_3, slide_4, slide_5, slide_6, slide_7, slide_8, slide_9):
+    slide_1(prs, me, review_label)
+    for draw in (slide_2, slide_3, slide_4, slide_5, slide_6, slide_7):
         draw(prs)
+    slide_8(prs, args.final_review)
+    slide_9(prs)
     demo_media = slide_10(prs, demo_video)
     assert len(prs.slides) == 10 and len(blocks) == 21
     for i, slide in enumerate(prs.slides):
         timing, body = blocks[1 + 2 * i:3 + 2 * i]
         slide.notes_slide.notes_text_frame.text = f"Slide {timing}\n\n{body.strip()}"
-    path = out / "review-iii.pptx"
+    path = out / f"{stem}.pptx"
     prs.save(path)
-    with tempfile.TemporaryDirectory(prefix="review-iii-") as temporary:
+    with tempfile.TemporaryDirectory(prefix=f"{stem}-") as temporary:
         preview_path = path
         if demo_media:
             # The static PDF uses the poster directly. LibreOffice's media export can
@@ -477,10 +484,10 @@ def main():
             preview_path = Path(temporary) / path.name
             prs.save(preview_path)
         pdf, warning = render_pdf(preview_path, Path(temporary))
-        verify(source, pdf)
+        verify(source, pdf, review_label)
         if pdf:
             shutil.copy2(pdf, out / pdf.name)
-            contact_sheet(pdf, out / "review-iii-preview.png", cols=2, dpi=64)
+            contact_sheet(pdf, out / f"{stem}-preview.png", cols=2, dpi=64)
         elif warning:
             print(warning)
     print(f"Built and checked {path}")

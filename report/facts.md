@@ -2,7 +2,7 @@
 
 | Evidence | Values used in the report |
 |---|---|
-| Course and review brief, Report Kit user profile | CA649, Review III, November 2026 |
+| Course and review brief, Report Kit user profile | CA649, M.Tech thesis, December 2026 |
 | `data/split.json`, `eval/mcptox_ingest.py` | 1,348 source cases, 36 excluded, 1,312 valid; 45 servers, 353 authentic; 29/814/225 train, 16/498/128 held-out; seed 20261012; Other 4/0 |
 | `src/gateway/canonical.py`, `src/gateway/ladder.py`, `src/gateway/l4.py` | SHA-256 (256-bit digest), UTF-8; L1, L2, L3, L4; K=2; L4 disagreement and 0.05 threshold band |
 | `eval/run_mcptox.py`, `eval/report.py`, stored n=300 run | Qwen3 8B, temperature 0, context 16,384; 300 pairs, 131 reused; 1,000 resamples, 2.5th/97.5th percentiles, 95% interval; 59/300 = 19.7%, CI 15.3–24.3%; 37/300 = 12.3%, CI 8.7–16.3%; net 22, 7.3 pp, CI 3.3–11.3; paired transitions 31/9/28/232; 96 removed, 22 quarantined, 73 authentic removals only; residual 28 served and 9 removed; 39/600 length records, 8 reused |

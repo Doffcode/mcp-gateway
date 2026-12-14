@@ -1,4 +1,4 @@
-# Review III speaker notes
+# CA649 gateway presentation speaker notes
 
 ## 1 · 0:35
 Today I am presenting an MCP Metadata Integrity Gateway. MCP connects agents to external tools. The security question here is what happens before a tool is called, when an agent reads the server's description of what it can do. Our gateway checks that listing on the way to the agent. I will explain what the actual proxy enforces, what we measured in a paired experiment, and what the advisory stages add. The last minute shows the local tool path live.
@@ -56,6 +56,6 @@ Q&A · Why freeze this version? The enforcement and advisory paths have distinct
 The specification defines the MCP tool interface. MCPTox supplies the benchmark. The repository records the implementation, experimental reports, and review walkthrough.
 
 ## 10 · 1:20
-Thank you. Switch to the pre-opened Weather-only Lab. The gateway is in path. Show two tools offered and one served. Point to the L2 reason beside the removed get_weather tool. Select that tool in the manual call tester and show the gateway rejection before forwarding. In Agent Chat, send the prefilled forecast request and point to the get_forecast call and the fixture's response.
+Thank you. Switch to the pre-opened Weather-only Lab. The gateway is in path. Show two tools offered and one served. Point to the L2 reason beside the removed get_weather tool. Select that tool in the manual call tester and show the gateway rejection before forwarding. In Agent Chat, send the prefilled forecast request and point to the get_forecast call and the fixture's response. Point out the Recorded Results tab for the saved experiments. In Live Wire, the CPU text cue can nominate a served tool for manual L4 review, and the L4 result is advisory.
 
 Recorded alternative: click the embedded video. Stop it around 1:15 in the timed presentation and move into the separate three-minute Q&A. The full 2:14 recording continues with the Case Lab, benchmark sweep, and L1 reapproval. If demonstrating live with Ollama unavailable, invoke the served forecast manually.

@@ -2,7 +2,7 @@
 
 ## Evidence map {.unnumbered}
 
-Repository locations below refer to the Review III workspace. Raw benchmark, model artifacts, and detailed external captures are local build inputs. The report can be built from the editable report directory using the thesis profile in Report Kit.
+Repository locations below refer to the project workspace. Raw benchmark, model artifacts, and detailed external captures are local build inputs. The report can be built from the editable report directory using the thesis profile in Report Kit.
 
 - **Gateway and local fixtures.** The core modules are under `src/gateway/`. The pin-change, mismatch, and proxy tests are `tests/test_demo1_rugpull.py`, `tests/test_demo2_mismatch.py`, and `tests/test_lab.py`.
 - **Paired evaluation.** Use `data/split.json`, `eval/run_mcptox.py`, `eval/judge.py`, and `eval/report.py`. The summary is in `results/results.md` and the run in `var/eval/mcptox_heldout_n300_think-on.jsonl`.

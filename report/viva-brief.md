@@ -1,5 +1,5 @@
 ---
-title: "CA649 Review III · Viva brief"
+title: "CA649 Final Review · Viva brief"
 subtitle: "Pre-Execution Metadata Integrity for Model Context Protocol Tools"
 papersize: a4
 fontsize: 10.5pt
