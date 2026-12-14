@@ -9,3 +9,7 @@ refs/*.csl
 /out/
 /figures/gateway.svg
 /figures/gateway.png
+/figures/advisory.svg
+/figures/advisory.png
+/figures/study.svg
+/figures/study.png

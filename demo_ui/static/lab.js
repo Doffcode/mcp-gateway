@@ -22,6 +22,19 @@ $$("nav button").forEach((b) => (b.onclick = () => {
   $$(".tab").forEach((t) => t.classList.toggle("on", t.id === "tab-" + b.dataset.tab));
 }));
 
+async function loadRecordedResults() {
+  const cards = $("#recorded-results");
+  try {
+    const results = await api("/static/evidence.json");
+    cards.innerHTML = results.map(({title, headline, detail, source}) =>
+      `<article class="panel"><h3>${esc(title)}</h3><b>${esc(headline)}</b>
+        <p>${esc(detail)}</p><small class="mono">${esc(source)}</small></article>`).join("");
+  } catch {
+    cards.textContent = "Recorded results unavailable.";
+  }
+}
+loadRecordedResults();
+
 // ---------- model status ----------
 async function modelStatus() {
   const m = await api("/api/model/status");
@@ -129,6 +142,7 @@ function lanes(t, gw, score) {
       ${score ? `<span class="lane ${score.verdict === "flagged" ? "bad" : "ok"}">L3 ${score.verdict === "flagged" ? "flagged" : "below threshold"}</span>
         <div class="small">Score ${score.score.toFixed(4)} · threshold ${score.threshold.toFixed(7)}</div>` : '<span class="lane na">L3 unavailable</span>'}
       ${t.l4 ? `<div class="l4-review"><button data-review-id="${esc(t.l4.id)}">Review with L4${t.l4.suggested ? " · suggested" : ""}</button>
+        ${t.l4.text_check ? `<div class="small">Text check · ${t.l4.text_check.suggested ? "suggests review" : "below threshold"} · ${t.l4.text_check.score.toFixed(4)} / ${t.l4.text_check.threshold.toFixed(4)}</div>` : ""}
         <div class="small l4-result" aria-live="polite"></div></div>` : '<span class="lane na">L4 unavailable</span>'}
     </div>`;
 }

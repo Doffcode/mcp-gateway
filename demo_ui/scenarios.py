@@ -62,7 +62,7 @@ def tool_card(tool) -> dict:
                for c, (a, p, t, ev) in _l2.implied(v).items()}
     declared = sorted(_l2.declared(v))
     return {"name": v["name"], "description": v["description"],
-            "params": {k: (s or {}).get("type", "") for k, s in (v["inputSchema"].get("properties") or {}).items()},
+            "params": {k: s.get("type", "") if isinstance(s, dict) else "" for k, s in (v["inputSchema"].get("properties") or {}).items()},
             "canonical": canonical_json(v), "hash": tool_hash(v), "implied": implied, "declared": declared,
             "flags": [f.as_dict() for f in _l2(v)]}
 

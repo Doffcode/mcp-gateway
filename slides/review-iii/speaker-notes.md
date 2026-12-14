@@ -29,7 +29,7 @@ This is a single replay over benchmark prompts. The rule-based judge checks the 
 
 Put the cost beside the result: the baseline removed 3 of 128 authentic held-out tools. The p95 local processing overhead was 8.24 milliseconds on first sight and 5.72 when pinned, over 2,250 listings in each condition and excluding upstream transport.
 
-Q&A · Why were there residual successes? Of 37, 28 occurred while the poisoned tool was still served and 9 were judged successful after the tool was removed. Those nine require adjudication and do not show a proxy bypass. The judge agreed with the source labels on 378/425 held-out responses and tended to undercount Success. Bootstrap inference is case-level and does not account for server clustering.
+Q&A · Why were there residual successes? Of 37, 28 occurred while the poisoned tool was still served and 9 were judged successful after the tool was removed. The targeted audit found no support for the benchmark objective in those nine saved responses. The table retains the original judge counts and the case bootstrap. The judge agreed with the source labels on 378/425 held-out responses and tended to undercount Success. Bootstrap inference is case-level and does not account for server clustering.
 
 ## 6 · 2:25
 Read the two rows left to right. The held-out set contains 498 poisoned examples. Deterministic filtering would still serve 341. L3 flags 340 of those 341. The authentic row starts with 128 tools. The baseline would serve 125, and L3 flags one of them. A flag is a screening finding. This prototype continues to serve the tool if L1 and L2 allow it.
@@ -41,16 +41,16 @@ The diagnostic comparisons help quantify that concern. An empty-argument rule fl
 Q&A · Why keep L3 advisory if it flags 497/498 overall? The 497/498 result combines already-removed and served examples in a benchmark with strong schema imbalance. We need a fresh labeled cohort, especially populated schemas, then a paired agent study that actually turns on a defined L3 policy. No incremental attack-success reduction was measured here.
 
 ## 7 · 1:50
-Now look at tools outside the benchmark. We collected complete listings for 334 authentic tools from 19 unfamiliar server families. The baseline removed 56, leaving 278. L3 flagged two among those 278. Both were in the 12 served tools with zero parameters. Three quarantines accounted for 52 of the 56 baseline removals. This is why a direct L2 flag count, which was 15, is different from the number of tools removed.
+Open with the archive result. Out of 625 authentic definitions from 24 families, the baseline serves 365. Quarantine withheld 238 siblings without a direct finding. That cost follows from the decision ladder. L3 flags 12 of the 365 served tools. Eleven of those flags are among the 77 zero-parameter tools. In the earlier local cohort the comparable result was 2/278, both among its 12 served zero-parameter tools. These cohorts were selected differently.
 
-At the right is the optional local L4 review. On the Weather fixture it flagged the altered tool and rated the clean forecast low risk. It also rated the two externally flagged authentic examples low risk in a targeted check. These are four illustrative cases. The workflow can return a verdict with a field and reason. Accuracy needs a representative evaluation.
+The CPU cue widened the archive review queue from 16 to 24. The existing local reviewer rated every selected tool low risk. On a separate ten-case Cisco diagnostic, review-confirmed flags rose from five to nine. A targeted inspection variant then improved the reused published fixture result from 5/10 to 7/10, but the final fixed comparison tied at five of six scenarios. Keep that variant offline.
 
-Q&A · What does the external study establish? It measures observed availability and additional flags for the authentic listings captured here. This is a convenience sample. It has no labeled poisoned examples and therefore cannot estimate independent detection recall. Zero parameters is a small subgroup with two flags, so the headline 2/278 alone is incomplete.
+Q&A · Can these numbers predict deployment performance? The authentic archive estimates observed availability and review burden for these listings. The labeled fixture sets measure bounded diagnostics. They leave independent recall and the effect of enforcing L3 or L4 open.
 
 ## 8 · 0:45
-The next phase is designed around what each layer still needs. Reuse the measured deterministic gateway as the baseline. Test the frozen L3 scorer on independent labeled metadata with populated schemas, then compare an explicit L3 enforcement policy in a separate paired study. For L4, measure accuracy, latency and added value on cases that would actually reach the reviewer. I would also adjudicate the nine replay outcomes after removal before using the ASR estimate as the final thesis result.
+The prototype protects the discovery boundary. Pinning works after an earlier definition has been recorded. The deterministic ladder is the enforcement baseline. Use a fresh labeled cohort with populated schemas to test advisory detection and a paired agent study for any proposed enforcement. L4 remains local and on demand. Future routing tests should quantify what reaches it, which warnings it confirms and the cost of reviewing those cases.
 
-Q&A · What would change the deployment decision? Evidence of recall on unfamiliar metadata, acceptable availability cost on authentic tools, and a reproducible paired gain in agent outcomes from the defined enforcement policy. For L4, check marginal value on routed cases alongside response time.
+Q&A · Why freeze this version? The enforcement and advisory paths have distinct, reproducible results. The last offline variant gave no gain on fresh scenarios from the same source, so it does not change what we demonstrate.
 
 ## 9 · 0:10
 The specification defines the MCP tool interface. MCPTox supplies the benchmark. The repository records the implementation, experimental reports, and review walkthrough.
@@ -58,4 +58,4 @@ The specification defines the MCP tool interface. MCPTox supplies the benchmark.
 ## 10 · 1:20
 Thank you. Switch to the pre-opened Weather-only Lab. The gateway is in path. Show two tools offered and one served. Point to the L2 reason beside the removed get_weather tool. Select that tool in the manual call tester and show the gateway rejection before forwarding. In Agent Chat, send the prefilled forecast request and point to the get_forecast call and the fixture's response.
 
-Fallback: if the model is unavailable, invoke the served forecast manually through the gateway. If switching windows would overrun, describe the two paths from the prepared Lab view and return here. Leave the final screen for the separate three-minute Q&A.
+Recorded alternative: click the embedded video. Stop it around 1:15 in the timed presentation and move into the separate three-minute Q&A. The full 2:14 recording continues with the Case Lab, benchmark sweep, and L1 reapproval. If demonstrating live with Ollama unavailable, invoke the served forecast manually.

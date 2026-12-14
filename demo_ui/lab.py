@@ -20,12 +20,14 @@ from mcp.client.stdio import StdioServerParameters
 
 from gateway.l3 import Scorer
 from gateway.l4 import Review, review_metadata
+from gateway.review_text import THRESHOLD, TextReviewCue
 
 from .scenarios import ROOT, SERVERS, TAXONOMY, tool_card
 
 PY = sys.executable
 OFFICIAL_VERSION = "2026.10.10"  # pinned versions of the official reference servers (run locally via uvx)
 L3_ARTIFACT = ROOT / "var" / "l3"
+TEXT_REVIEW_ARTIFACT = ROOT / "var" / "l4-text-check" / "classifier.joblib"
 
 
 def server_cmd(kind: str, opts: dict) -> list[str]:
@@ -36,7 +38,7 @@ def server_cmd(kind: str, opts: dict) -> list[str]:
     if kind == "mcptox":
         cmd = [PY, str(SERVERS / "mcptox_server.py"), "--server", opts["server"]]
         return cmd + (["--case", opts["case"]] if opts.get("case") else [])
-    if kind == "git":  # official mcp-server-git, read-only use, pointed at this project's own repository
+    if kind == "git":  # official Git MCP, pointed at this project's repository
         return ["uvx", f"mcp-server-git=={OFFICIAL_VERSION}", "--repository", str(ROOT)]
     if kind == "time":
         return ["uvx", f"mcp-server-time=={OFFICIAL_VERSION}", "--local-timezone", "Asia/Kolkata"]
@@ -58,6 +60,7 @@ class LabSession:
         self.cfg.write_text(f"k: 2\npin_store: {self.work / 'pins.json'}\nlog_file: {self.gwlog}\ntaxonomy_dir: {TAXONOMY}\n")
         self.gateway = True
         self.l3_scorer = None
+        self.text_review_cue = None
         self.reviews: dict[str, Review] = {}
         self.review_limit = CapacityLimiter(1)
 
@@ -72,6 +75,19 @@ class LabSession:
             logging.getLogger(__name__).warning("Lab L3 screening unavailable", exc_info=True)
             return {"status": "unavailable", "tools": []}
         return {"status": "screening", "model": self.l3_scorer.kind, "tools": scores}
+
+    def score_review_cue(self, tools: list[dict]) -> dict[str, float]:
+        if not tools:
+            return {}
+        try:
+            if self.text_review_cue is None:
+                self.text_review_cue = TextReviewCue(TEXT_REVIEW_ARTIFACT)
+            return self.text_review_cue.scores(tools)
+        except FileNotFoundError:
+            return {}
+        except Exception:
+            logging.getLogger(__name__).warning("Lab L4 text check unavailable", exc_info=True)
+            return {}
 
     def _tap(self, hop: str, cmd: list[str]) -> list[str]:
         return [PY, "-m", "demo_ui.tap", "--hop", hop, "--log", str(self.wire), "--", *cmd]
@@ -116,6 +132,10 @@ class LabSession:
             if self.gateway:
                 scores = {row["tool"]: row for row in l3["tools"]}
                 names = [card["name"] for card in cards]
+                served_names = {tool.name for tool in served}
+                cue_scores = await to_thread.run_sync(
+                    self.score_review_cue, [tool for tool in upstream if tool.get("name") in served_names]
+                )
                 for tool, card in zip(upstream, cards, strict=True):
                     score = scores.get(card["name"], {})
                     review = Review(
@@ -127,7 +147,14 @@ class LabSession:
                     )
                     review_id = uuid4().hex
                     reviews[review_id] = review
-                    card["l4"] = {"id": review_id, "suggested": review.suggested()}
+                    cue_score = cue_scores.get(card["name"])
+                    cue_suggested = cue_score is not None and cue_score >= THRESHOLD
+                    card["l4"] = {
+                        "id": review_id, "suggested": review.suggested() or cue_suggested,
+                        "text_check": None if cue_score is None else {
+                            "score": cue_score, "threshold": THRESHOLD, "suggested": cue_suggested,
+                        },
+                    }
             out[name] = {**self.info[name], "gateway": self.gateway, "roundtrip_ms": round(ms, 1),
                          "upstream": cards, "served": [t.name for t in served], "l3": l3,
                          "removed": removed, "check_ms": next((r.get("check_ms") for r in log if r.get("event") == "tools_list"

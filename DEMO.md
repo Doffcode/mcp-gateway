@@ -75,6 +75,10 @@ scripts/demo_ui.sh          # opens /lab; Story mode stays at /
   Bypassed, then Connect. You see the spawned PIDs, every JSON-RPC frame on both hops (click a frame for raw JSON), the
   gateway log, and what the server sent versus what the agent got, with the L1 hash, L2 reason, and L3 score.
   **Review with L4** requests an advisory metadata review from local Ollama using `qwen3:8b`.
+  When the local text-check artifact is available at `var/l4-text-check/classifier.joblib`, Lab
+  also scores served tools and shows whether the text check suggests a review. The trained artifact
+  from the Phase II experiment is `var/phase-ii/08-improvement/schema_dropout_authentic_training.joblib`.
+  Lab verifies its hash when loading it. Suggested reviews still require pressing the review button.
   **Call tool** makes a real call. The gateway blocks calls to removed tools.
 - **MCPTox case lab**: pick or 🎲 a real case. A = its tools/list through the real proxy (also shows that the benchmark
   code path gives the same decision). B/C = the model answers live, no defense / with gateway, judged by eval/judge.py,

@@ -1,0 +1,8 @@
+flowchart LR
+    B["Paired MCPTox replay"] --> E["Judged responses"]
+    C["Metadata screening"] --> F["Flags and availability"]
+    D["Fixture walkthrough"] --> H["Listing and call behavior"]
+    classDef cohort fill:#eaf1f9,stroke:#467497,color:#163042
+    classDef evidence fill:#ecf5ec,stroke:#47744a,color:#1b3520
+    class B,C,D cohort
+    class E,F,H evidence

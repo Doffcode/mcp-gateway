@@ -1,13 +1,17 @@
 """Build the native PowerPoint layout for CA649 Review III."""
 
+import argparse
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
+from io import BytesIO
 from pathlib import Path
 
 import pymupdf
+from PIL import Image, ImageDraw
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
@@ -206,11 +210,11 @@ def slide_3(prs):
 
 def slide_4(prs):
     s = base(prs)
-    header(s, "METHODOLOGY 2 / 2", "Three experiments measure different outcomes")
+    header(s, "METHODOLOGY 2 / 2", "Enforcement and advisory review use different tests")
     rows = [
         ("L1+L2 · ENFORCES", "Paired MCPTox response replay", "Judged attack success\nGateway off vs. on", TEAL, TEAL_PALE),
         ("L3 · ADVISORY", "Server-grouped training\nFrozen MCPTox holdout", "Additional flags among\ntools still served", PURPLE, PURPLE_PALE),
-        ("UTILITY + L4", "External authentic listings\nSelected local review cases", "Tool availability and flags\nIllustrative L4 verdicts", PURPLE, PURPLE_PALE),
+        ("UTILITY + L4", "External authentic listings\nPaired advisory routing", "Tool availability and flags\nReview load and findings", PURPLE, PURPLE_PALE),
     ]
     for index, (tag, experiment, outcome, accent, fill) in enumerate(rows):
         y = 1.94 + index * 1.43
@@ -244,7 +248,7 @@ def slide_5(prs):
     text(s, 9.10, 2.49, 3.30, .36, "Paired reduction", 19, TEAL, True)
     text(s, 9.10, 3.00, 3.30, .92, "7.3 pp", 48, TEAL, True)
     text(s, 9.10, 4.03, 3.30, .50, "95% CI  ·  3.3–11.3 pp", 19, TEAL, True)
-    text(s, 9.10, 4.74, 3.30, .56, "Model responses judged offline", 16, INK)
+    text(s, 9.10, 4.74, 3.30, .56, "Original judge · nine after-removal labels unsupported in audit", 15, INK)
     panel(s, .67, 5.79, 4.61, .96, "3/128 authentic removals", "Held-out authentic listings", WHITE)
     panel(s, 5.50, 5.79, 7.17, .96, "p95  ·  8.24 ms first sight  /  5.72 ms pinned",
           "2,250 listings per condition · excludes upstream transport", WHITE)
@@ -286,30 +290,26 @@ def slide_6(prs):
 
 def slide_7(prs):
     s = base(prs)
-    header(s, "RESULTS 3 / 3 · PRELIMINARY", "Both extra L3 flags were zero-parameter tools")
-    text(s, .67, 1.83, 7.70, .31, "External cohort · 19 unfamiliar families · authentic tools only", 18, INK, True)
-    metric(s, .67, 2.49, 2.24, 1.30, "334", "Authentic tools")
-    line(s, 2.92, 3.14, 3.12, 3.14, TEAL, 2)
-    line(s, 3.12, 3.14, 3.12, 4.70, RED, 2)
-    arrow(s, 3.12, 3.14, 3.42, 3.14)
-    arrow(s, 3.12, 4.70, 3.42, 4.70, RED)
-    metric(s, 3.47, 2.49, 2.25, 1.30, "278/334", "Still served", TEAL_PALE, TEAL)
-    metric(s, 3.47, 4.07, 2.25, 1.30, "56/334", "Removed by L1+L2", RED_PALE, RED)
-    arrow(s, 5.76, 3.14, 6.18, 3.14, PURPLE)
-    metric(s, 6.22, 2.49, 2.12, 1.30, "2/278", "Extra L3 flags\nAdvisory", PURPLE_PALE, PURPLE)
-    line(s, 7.28, 3.80, 7.28, 4.05, PURPLE, 1.3)
-    metric(s, 6.22, 4.07, 2.12, 1.30, "2/12", "Served zero-parameter tools", PURPLE_PALE, PURPLE)
+    header(s, "RESULTS 3 / 3 · PRELIMINARY", "Zero-parameter tools drew most extra L3 flags")
+    text(s, .67, 1.79, 11.9, .38, "Archived authentic listings · 24 server families", 18, INK, True)
 
-    rect(s, 8.72, 1.82, 3.95, 3.55, WHITE, LINE)
-    text(s, 8.93, 2.03, 3.51, .36, "Optional L4 review", 21, PURPLE, True)
-    text(s, 8.93, 2.45, 3.50, .30, "Local Weather fixture · illustrative", 14, MUTED)
-    panel(s, 8.94, 2.92, 3.51, .78, "Altered weather · flagged", fill=PURPLE_PALE, accent=PURPLE)
-    panel(s, 8.94, 3.92, 3.51, .78, "Clean forecast · low risk", fill=PURPLE_PALE, accent=PURPLE)
-    text(s, 8.94, 4.83, 3.49, .30, "Local Qwen3 8B · advisory", 14, MUTED)
+    for x, value, caption, fill, accent in [
+        (.67, "625", "Upstream tools", WHITE, INK),
+        (3.74, "365/625", "Served · 260 withheld", TEAL_PALE, TEAL),
+        (6.81, "12/365", "Additional L3 flags", PURPLE_PALE, PURPLE),
+    ]:
+        metric(s, x, 2.32, 2.63, 1.45, value, caption, fill, accent)
+    arrow(s, 3.35, 3.04, 3.68, 3.04)
+    arrow(s, 6.43, 3.04, 6.75, 3.04, PURPLE)
+    metric(s, 9.73, 2.32, 2.93, 1.45, "11/77", "Served zero-parameter tools", PURPLE_PALE, PURPLE)
 
-    text(s, .67, 5.77, 11.94, .36, "Three server quarantines accounted for 52/56 removals.", 17, INK, True)
-    text(s, .67, 6.31, 11.94, .36, "The authentic-only cohort measures availability and flags. Independent recall remains open.", 16, MUTED)
-    footer(s, "results/l3_external_utility.md · Local L4 review records [3]")
+    panel(s, .67, 4.14, 5.74, 1.48, "Quarantine cost",
+          "238 tools were withheld as siblings without a direct L2 finding.", RED_PALE, RED)
+    panel(s, 6.68, 4.14, 5.98, 1.48, "L4 text cue · 16 → 24 reviews",
+          "All 24 were rated low risk in this archive replay.", PURPLE_PALE, PURPLE)
+    text(s, .67, 6.14, 11.94, .39,
+         "Targeted inspection stayed offline. Both routes flagged 5/6 in the final fixture batch.", 16, MUTED)
+    footer(s, "results/phase-ii.md · archived utility and fixed metadata comparison [3]")
 
 
 def slide_8(prs):
@@ -322,7 +322,7 @@ def slide_8(prs):
          "Repeat the paired comparison", "Use L1+L2 as the enforced baseline."),
         ("L3 · Strong MCPTox screening", "Schema imbalance limits generalization.",
          "Validate before enforcing", "Test independent labeled metadata with populated schemas, then measure paired impact."),
-        ("L4 · Working local review", "Structured verdicts on selected cases.",
+        ("L4 · Working local review", "Text cue improves review selection on fixture sets.",
          "Evaluate routed cases", "Measure accuracy, latency and added value."),
     ]
     for i, (title, body, next_title, next_body) in enumerate(rows):
@@ -330,7 +330,7 @@ def slide_8(prs):
         panel(s, .67, y, 5.47, 1.19, title, body, TEAL_PALE if i == 0 else PURPLE_PALE, TEAL if i == 0 else PURPLE)
         arrow(s, 6.20, y + .60, 6.62, y + .60)
         panel(s, 6.70, y, 5.96, 1.19, next_title, next_body)
-    footer(s, "Phase II evaluation plan · CA649 rough thesis [3]")
+    footer(s, "Phase II evidence ledger and remaining evaluation [3]")
 
 
 def slide_9(prs):
@@ -346,7 +346,7 @@ def slide_9(prs):
          "Z. Wang et al., Proceedings of the AAAI Conference on Artificial Intelligence,\nvol. 40, no. 42, pp. 35811–35819, 2026.",
          "doi:10.1609/aaai.v40i42.40895", "https://doi.org/10.1609/aaai.v40i42.40895"),
         ("[3]", "MCP Metadata Integrity Gateway · Review III evidence",
-         "S. Sharma, implementation and results, November 2026. CA649 rough thesis,\nresults/results.md, results/l3_screening.md, results/l3_external_utility.md.",
+         "S. Sharma, implementation and results, December 2026. CA649 thesis,\nresults/results.md, results/l3_screening.md, results/phase-ii.md.",
          "github.com/Doffcode/mcp-gateway", "https://github.com/Doffcode/mcp-gateway"),
     ]
     for i, (number, title, facts, url, href) in enumerate(entries):
@@ -359,13 +359,52 @@ def slide_9(prs):
             line(s, .67, y + 1.50, 12.67, y + 1.50)
 
 
-def slide_10(prs):
+def video_poster(video):
+    frame = subprocess.check_output([
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-ss", "00:01:02",
+        "-i", str(video), "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "-",
+    ])
+    image = Image.open(BytesIO(frame)).convert("RGB")
+    draw = ImageDraw.Draw(image)
+    x, y = image.width // 2, image.height // 2
+    draw.ellipse((x - 57, y - 57, x + 57, y + 57), fill="#12363A", outline="#A9DED3", width=4)
+    draw.polygon([(x - 14, y - 23), (x - 14, y + 23), (x + 25, y)], fill="#FFFFFF")
+    poster = BytesIO()
+    image.save(poster, format="PNG")
+    poster.seek(0)
+    return poster
+
+
+def slide_10(prs, demo_video=None):
     s = base(prs, dark=True)
     rect(s, 0, 0, .17, HEIGHT, "82C6B7")
-    text(s, .81, 1.38, 11.7, .98, "Thank you", 57, WHITE, True)
-    text(s, .81, 2.70, 11.7, .45, NAME, 26, LIGHT)
-    compact_flow(s, .81, 3.68)
-    text(s, .81, 5.37, 11.7, .44, "Questions  ·  3 minutes", 21, "A9DED3", True)
+    if demo_video is None:
+        text(s, .81, 1.38, 11.7, .98, "Thank you", 57, WHITE, True)
+        text(s, .81, 2.70, 11.7, .45, NAME, 26, LIGHT)
+        compact_flow(s, .81, 3.68)
+        text(s, .81, 5.37, 11.7, .44, "Questions  ·  3 minutes", 21, "A9DED3", True)
+        return
+
+    text(s, .76, 1.22, 3.52, .83, "Thank you", 46, WHITE, True)
+    text(s, .79, 2.15, 3.35, .73, "MCP Metadata\nIntegrity Gateway", 23, LIGHT)
+    for i, (title, fill, color) in enumerate([
+        ("Tool listing", WHITE, INK), ("Gateway", TEAL_PALE, TEAL), ("Agent", WHITE, INK)
+    ]):
+        y = 3.28 + .84 * i
+        panel(s, .80, y, 2.45, .58, title, fill=fill, accent=color)
+        if i < 2:
+            arrow(s, 2.02, y + .60, 2.02, y + .81, "82C6B7")
+    text(s, .80, 6.19, 3.5, .43, "Questions  ·  3 minutes", 18, "A9DED3", True)
+
+    poster = video_poster(demo_video)
+    media = s.shapes.add_movie(
+        str(demo_video), Inches(4.38), Inches(1.01), Inches(8.35), Inches(8.35 * 1000 / 1600),
+        poster_frame_image=poster, mime_type="video/mp4",
+    )
+    media.name = "Gateway Lab demo video · 2:14"
+    media._element.xpath(".//p:cNvPr")[0].set("descr", "Click to play the captioned Gateway Lab demonstration.")
+    text(s, 4.39, 6.39, 8.32, .44, "Earlier Lab walkthrough  ·  Recorded backup  ·  2:14", 17, LIGHT, True)
+    return media, poster
 
 
 def verify(notes, pdf):
@@ -381,7 +420,7 @@ def verify(notes, pdf):
             3: ["QUARANTINE SERVER", "K = 2", "Trust on first use"],
             5: ["59/300", "19.7%", "37/300", "12.3%", "7.3 pp", "3.3–11.3 pp", "3/128", "8.24 ms", "5.72 ms"],
             6: ["340/341", "1/125", "492/498", "8/128", "0.5436877"],
-            7: ["334", "Authentic tools", "56/334", "278/334", "2/278", "2/12", "low risk"],
+            7: ["625", "365/625", "12/365", "11/77", "238", "16 → 24", "5/6"],
             9: ["10.1609/aaai.v40i42.40895"],
         }
         for index, phrases in required.items():
@@ -392,6 +431,17 @@ def verify(notes, pdf):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--demo-video", type=Path, help="Embed the captioned Gateway Lab MP4 on slide 10")
+    args = parser.parse_args()
+    demo_video = args.demo_video
+    if demo_video is None:
+        local_demo = Path.home() / "Desktop/MCP-Gateway-Review-III/Gateway-Lab-Demo.mp4"
+        if local_demo.is_file():
+            demo_video = local_demo
+    elif not demo_video.is_file():
+        parser.error(f"demo video not found: {demo_video}")
+
     out = SLIDES / "out"
     out.mkdir(exist_ok=True)
     source = Path(__file__).with_name("speaker-notes.md").read_text()
@@ -403,8 +453,9 @@ def main():
     me = load_config(SLIDES)["me"]
     prs.core_properties.author = me.get("name", "CA649")
     slide_1(prs, me)
-    for draw in (slide_2, slide_3, slide_4, slide_5, slide_6, slide_7, slide_8, slide_9, slide_10):
+    for draw in (slide_2, slide_3, slide_4, slide_5, slide_6, slide_7, slide_8, slide_9):
         draw(prs)
+    demo_media = slide_10(prs, demo_video)
     assert len(prs.slides) == 10 and len(blocks) == 21
     for i, slide in enumerate(prs.slides):
         timing, body = blocks[1 + 2 * i:3 + 2 * i]
@@ -412,7 +463,20 @@ def main():
     path = out / "review-iii.pptx"
     prs.save(path)
     with tempfile.TemporaryDirectory(prefix="review-iii-") as temporary:
-        pdf, warning = render_pdf(path, Path(temporary))
+        preview_path = path
+        if demo_media:
+            # The static PDF uses the poster directly. LibreOffice's media export can
+            # add a Screen annotation and render a corrupt video frame in the preview.
+            movie, poster = demo_media
+            final_slide = prs.slides[9]
+            poster.seek(0)
+            final_slide.shapes.add_picture(poster, movie.left, movie.top, movie.width, movie.height)
+            movie._element.getparent().remove(movie._element)
+            timing = final_slide._element.find(qn("p:timing"))
+            final_slide._element.remove(timing)
+            preview_path = Path(temporary) / path.name
+            prs.save(preview_path)
+        pdf, warning = render_pdf(preview_path, Path(temporary))
         verify(source, pdf)
         if pdf:
             shutil.copy2(pdf, out / pdf.name)

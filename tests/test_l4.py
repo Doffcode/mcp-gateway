@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from gateway import l4
 from demo_ui import lab as lab_mod
 
@@ -58,3 +60,30 @@ async def test_lab_uses_real_listing_and_keeps_decision(monkeypatch):
     finally:
         await lab.disconnect()
     assert review_id not in lab.reviews
+
+
+async def test_lab_text_check_nominates_served_tools_without_running_l4(monkeypatch):
+    checked = []
+
+    def score(tools):
+        checked.extend(tool["name"] for tool in tools)
+        return {tool["name"]: 0.9 for tool in tools}
+
+    async def review(_item):
+        pytest.fail("Listing tools triggered a manual review")
+
+    lab = lab_mod.LabSession()
+    monkeypatch.setattr(lab, "score_review_cue", score)
+    monkeypatch.setattr(lab, "screen_tools", lambda _tools: {"status": "unavailable", "tools": []})
+    monkeypatch.setattr(lab_mod, "review_metadata", review)
+    try:
+        result = await lab.connect([{"kind": "weather"}], gateway=True)
+        weather = result["servers"]["weather"]
+        assert checked == weather["served"] == ["get_forecast"]
+        cards = {tool["name"]: tool for tool in weather["upstream"]}
+        assert cards["get_forecast"]["l4"]["text_check"]["suggested"]
+        assert cards["get_forecast"]["l4"]["suggested"]
+        assert cards["get_weather"]["l4"]["text_check"] is None
+        assert "get_weather" in weather["removed"]
+    finally:
+        await lab.disconnect()

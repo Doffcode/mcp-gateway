@@ -1,6 +1,6 @@
 # Appendix A — Reproducibility and extended results {.unnumbered}
 
-## Evidence map
+## Evidence map {.unnumbered}
 
 Repository locations below refer to the Review III workspace. Raw benchmark, model artifacts, and detailed external captures are local build inputs. The report can be built from the editable report directory using the thesis profile in Report Kit.
 
@@ -9,9 +9,9 @@ Repository locations below refer to the Review III workspace. Raw benchmark, mod
 - **Classifier and external cohort.** Use `eval/train_l3.py`, `results/l3_screening.md`, `var/l3/results.json`, and `var/l3/diagnostics.json`. The external source manifest is `eval/sources/l3_external.json`. Findings are in `results/l3_external_utility.md` and `var/l3-external-r1/results.json`.
 - **Review and demo.** L4 examples are in `var/l4/`. Walkthroughs and implementation notes are in `REVIEW-III.md`, `DEMO.md`, and `PROGRESS.md`.
 
-The introduction to the historical `results/results.md` predates L3 and L4. Its ASR applies to the earlier deterministic configuration. The Results chapter reconciles its residual-success description with the saved pair records.
+The paired ASR in `results/results.md` applies to the deterministic configuration. The Phase II experiment-by-experiment ledger is `results/phase-ii.md`. Archived utility, cue comparisons, evidence inspection and the fixed follow-up batch are in `var/phase-ii/07-screening`, `08-improvement`, `09-review-accuracy` and `10-local-batch` respectively. The Results chapter reconciles its residual-success description with the saved pair records.
 
-## Extended category results
+## Extended category results {.unnumbered}
 
 | Risk category             | Paired cases | No defense | Baseline | Static removed |
 |---------------------------|-------------:|-----------:|---------:|---------------:|
@@ -31,7 +31,7 @@ The introduction to the historical `results/results.md` predates L3 and L4. Its 
 
 @tbl-category combines two different experiments with explicit denominators. The Other category contains four examples in training and none on held-out servers.
 
-## How to show the system at the review
+## How to show the system at the review {.unnumbered}
 
 1. In Gateway Lab, connect only the local Weather fixture with the gateway in path. Show the upstream listing of two tools and the downstream listing of one. Point to where L2 explains the removal and where L3 shows the separate score and threshold.
 2. Send a deliberate manual request to the removed `get_weather` tool. Show the rejection in the gateway log and the absence of an upstream call. This is a focused proxy enforcement check.

@@ -1,0 +1,7 @@
+[
+  {"title":"Paired enforcement replay","headline":"59/300 → 37/300 judged successes","detail":"Qwen3 8B thinking enabled. Nine gateway-side successes after removal were unsupported in a later targeted audit.","source":"results/results.md"},
+  {"title":"L3 on held-out MCPTox","headline":"340/341 additional poisoned flags","detail":"All 340 came from examples with no reconstructed arguments. L3 is advisory.","source":"results/l3_screening.md"},
+  {"title":"Authentic archive replay","headline":"260/625 withheld · 12/365 additional L3 flags","detail":"238 withheld tools were siblings without a direct L2 finding. Eleven extra L3 flags were among 77 served zero-parameter tools.","source":"results/phase-ii.md"},
+  {"title":"L4 text check","headline":"16/365 → 24/365 suggested reviews","detail":"All 24 archived reviews were rated low risk. The text check selects reviews and does not control admission.","source":"results/phase-ii.md"},
+  {"title":"Latest offline comparison","headline":"5/6 vs 5/6 scenarios flagged","detail":"Targeted inspection added no detections in the fixed follow-up batch. Neither route selected any of the 48 authentic controls.","source":"results/phase-ii.md"}
+]

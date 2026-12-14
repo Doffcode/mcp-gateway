@@ -1,5 +1,9 @@
 # Experimental methodology
 
+The branches in @fig-study distinguish the units of evaluation.
+
+![Evaluation outcomes by experiment. Each branch has its own unit of analysis.](figures/study){#fig-study width=91%}
+
 ## Data and unit of analysis
 
 The project pins the MCPTox source revision to `f85189f9`. Ingestion excludes 36 records marked as invalid from 1,348 source records and extracts 353 authentic tools. Parsed properties from the released text form reconstructed benchmark input schemas. Argument types are unavailable in the source, so the benchmark L2 analysis uses parameter names and descriptions. The frozen split uses seed 20261012 and groups cases by server. The train and held-out server lists are disjoint. @tbl-split distinguishes the full held-out cohort from the subset used for model-response replay.
@@ -10,7 +14,8 @@ The project pins the MCPTox source revision to `f85189f9`. Ingestion excludes 36
 | MCPTox held-out | 16 | 498 | 128 |
 | MCPTox total after filtering | 45 | 1,312 | 353 |
 | Paired response replay, subset of held-out | 16 | 300 | — |
-| External authentic cohort | 19 | Not sampled | 334 |
+| External authentic cohort, local | 19 | Not sampled | 334 |
+| Authentic archive cohort | 24 | Not sampled | 625 |
 
 : Evaluation cohorts. The response replay reuses part of the held-out cohort. {#tbl-split}
 
@@ -39,3 +44,11 @@ The external source manifest froze candidate versions, runtime and dependency ev
 The external evaluation applies the frozen scorer and first-sight baseline replay. It measures direct L2 flags, actual replay removals, and L3 flags among tools that would remain available. The denominator for additional L3 flags is the baseline-served set. An explicit zero-parameter schema represents zero declared properties under the study's parser, distinct from optional-only arguments or missing schema information.
 
 Owned local fixtures provide functional evidence for reapproval, removal, rejection before forwarding, and an allowed forecast response. L4 is demonstrated on two fixture tools and the two authentic examples additionally flagged by L3. These examples establish that the workflow returns an interpretable result on selected inputs. A representative L4 evaluation requires a separate labeled routed cohort.
+
+## Archive and advisory comparisons
+
+The follow-up archive cohort uses the December 2026 snapshot of the public MCP tool-definition transparency archive (HISTOR) [@artamokhov2026histor]. We checked content-addressed listing digests and pinned package version provenance, deduplicated tools against the earlier cohort, and excluded whole listings that could not be replayed under the evaluator's schema rules. Selection emphasized zero-parameter tools. We preserved each listing's siblings for replay because the ladder can quarantine the server. Published tool descriptions support provenance. They are not independent labels for a tool's safety.
+
+The routing experiments compared the original suggestion rule with its union with a CPU cue. The cue was trained with schema prose and schema dropout using the grouped MCPTox training split and authentic examples from the earlier local capture. Schema prose retains property names and descriptions while omitting most JSON structure. Training with and without schema prose lets the model see both views for each label. The cue remains separate from the original L3 scorer. We compared review counts and downstream verdicts with the unchanged local reviewer. On the archive, exact-context prior reviews could be reused. The resulting review-load estimate describes the observed cohort.
+
+The published fixture harness supplies tool-level labels, whereas Cisco source signatures give statically reconstructed metadata without complete listings. The selected Dynatrace scenarios supply a scenario-level unit [@shaikh2026mcpvenom]. A scenario counts as flagged when at least one tool in its recorded listing receives a flag. Thus a scenario result cannot be pooled with tool-level recall. The final comparison froze the variant, cases and controls before scoring, excluded exact metadata overlaps, and reused the same local reviewer across conditions. No fixture tool was invoked in the offline comparisons.

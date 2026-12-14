@@ -1,0 +1,14 @@
+flowchart TB
+    L["Captured upstream listing"] --> P["L1 + L2 admission"]
+    P --> A["Allowed tool list"]
+    P --> W["Withhold tool or quarantine listing"]
+    L -.-> S["L3 metadata score"]
+    A -.-> C["CPU text cue on served tools"]
+    S -.-> R["Review suggestion"]
+    C -.-> R
+    R -.-> U["Operator selects Review with L4"]
+    U -.-> V["Local Qwen3 8B verdict and evidence"]
+    classDef enforced fill:#e1f0f4,stroke:#256773,color:#172c33
+    classDef advisory fill:#f2ebfb,stroke:#735393,color:#2e2340
+    class P,A,W enforced
+    class S,C,R,U,V advisory

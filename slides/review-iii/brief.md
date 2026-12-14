@@ -13,10 +13,12 @@ Build a presentation-ready, editable 16:9 PowerPoint for 25 November 2026 at NIT
 | 7 | Results 3 of 3. Show external authentic-only availability as a branch and L3 flags as a subset of served tools. Show the two illustrative Weather L4 verdicts | 1:50 |
 | 8 | Pair completed evidence with three specific Phase II tests. Treat measured baseline, generalization, and routed review as separate questions | 0:45 |
 | 9 | Cite only the MCP tool specification, MCPTox, and the repository evidence used on slides | 0:10 |
-| 10 | Thank the panel and run the prepared Weather-only proxy walkthrough before the 3-minute Q&A | 1:20 |
+| 10 | Thank the panel and show the Weather proxy walkthrough live or play the first 75 seconds of the embedded demo before Q&A | 1:20 |
 
 Use native shapes for flows, state labels and chart bars. Write evidence denominators on the slide, and use speaker notes for caveats and examiner questions. Label model-output replay, metadata screening, and live fixture evidence so the panel can tell them apart. Distinguish the reported headline ASR from the rough-thesis audit of the nine judged successes after the poisoned tool was removed.
 
 ## Build and editing
 
 Open `slides/out/review-iii.pptx` to edit in PowerPoint. To rebuild the native diagrams and slide layout, edit `build.py` and `speaker-notes.md` in this directory. From the repository root, use the Python environment in the installed Report Kit. The local checkout uses `~/Desktop/projects/report-kit/.venv/bin/python slides/review-iii/build.py`. Set `REPORT_KIT_DIR` if Report Kit is installed elsewhere. The builder writes the PowerPoint and, when LibreOffice is available, a PDF preview. The earlier Review II Report Kit deck keeps its original sources and output paths.
+
+The build embeds the local Gateway Lab MP4 when it finds it in the Review III desktop folder. Use `--demo-video /path/to/Gateway-Lab-Demo.mp4` for a different location. The PDF displays the video poster. Open the PowerPoint in Slide Show view to play the embedded video.

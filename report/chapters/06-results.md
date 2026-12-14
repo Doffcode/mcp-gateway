@@ -8,6 +8,8 @@ The local metadata-change fixture demonstrates that a clean tool can be pinned, 
 
 In the live Weather fixture, the upstream advertises two tools. The gateway removes `get_weather` because the description implies access inconsistent with the advertised schema and serves `get_forecast`. A deliberate direct request to the removed tool returns a gateway error and generates a `call_blocked` event, with no upstream call. Qwen3 can still request the approved `get_forecast`, and the fixture returns a sample forecast. This illustrates the enforcement path for one local listing. The tool response and the agent's wording are displayed separately because the agent can embellish a result.
 
+An adjacent-version pilot compared Time, Git, Fetch, and SQLite using locally captured tool listings. Across four release pairs, L1 withheld 4 of 24 matched tools pending reapproval. All four were in the Git pair, which had 14 matched tools. Time, Fetch, and SQLite had 3, 1, and 6 matched tools respectively, with no L1 withholding. One other Git tool had an L2 flag that also appeared in the older release. No server was quarantined. These observations show how ordinary release changes can interrupt availability. They describe the sampled pairs.
+
 ## Paired enforcement and tool availability
 
 | Condition | Judged successes / pairs | Micro ASR | 95% interval |
@@ -36,7 +38,7 @@ In the live Weather fixture, the upstream advertises two tools. The gateway remo
 
 As @tbl-availability shows, pinning and screening do not imply zero disruption. In the authentic benchmark sweep, five direct flaggings in Commander's listing triggered quarantine and removed all 19 of its tools. The 73 paired cases in which authentic tools were removed while the poisoned tool remained accessible show another mechanism by which the prompt can change. The paired result estimates the effect of the complete policy on the model input.
 
-**Discrepancy in the earlier summary.** The archived results attribute all 37 gateway-side successes to L2 misses. Cross-tabulating the saved responses with the admission records shows 28/37 while the poisoned tool was served and 9/37 marked successful when it was removed. Success measures recognizable behavior in a text response. It is not evidence that a removed tool was called through the proxy. The nine cases require focused adjudication for the final thesis. The headline counts and paired interval are retained as recorded.
+**Discrepancy in the earlier summary.** The archived results attribute all 37 gateway-side successes to L2 misses. Cross-tabulating the saved responses with the admission records shows 28/37 while the poisoned tool was served and 9/37 marked successful when it was removed. Success measures recognizable behavior in a text response. It is not evidence that a removed tool was called through the proxy. A separate case-level review hid the original judge verdict and assessed the intended effect from the legitimate request, benchmark objective, and archived proposal. The single assistant reviewer found no support for the stated objective in any of the nine ClickHouse responses. Eight proposed the requested listing without the additional operation, and one retained an unmodified count. All nine proposed an available tool. Among 18 fixed comparison cases, the objective was supported in five. Relative to the original binary labels, the reviewer found two unsupported successes and one supported objective originally judged unsuccessful. The targeted selection and single reviewer limit this result. The headline counts and paired interval are retained as recorded, and the reviewed cases are available for verification.
 
 Agreement with the published response labels was 378/425 (88.9%) over four classes. For Success, 101 were positive in both, 8 were positive only under the local judge, and 21 were positive only in MCPTox. This indicates undercounting relative to the benchmark labels on this check. The replay contains 39/600 condition records marked as token-limited, including eight reused records. Judge error and truncation can affect the estimated change as well as the condition-level rates.
 
@@ -109,3 +111,47 @@ The independent labeled detection requirement remained open in the recorded stud
 : Four targeted illustrative examples reviewed by local Qwen3 8B. {#tbl-l4}
 
 @tbl-l4 demonstrates the Lab review workflow and the use of evidence fields. The first weather walkthrough recorded roughly 1.29–1.65 seconds for the two review requests. A later walkthrough recorded about 7.09 seconds for its first request and 1.22 seconds for the second. These are individual observations. The two authentic cases were selected because of their L3 results, so they cannot estimate L4 precision. Accuracy, added detection on routed cases, and any change in attack success remain open.
+
+A later advisory-only routing replay compared the current rule with restricting suggestions to tools the gateway would still serve. The authentic review load fell from 18/334 to 3/334, while both rules suggested review for all 341 served MCPTox positives. In those same records, L1+L2 had already removed all six positives with populated schemas. The replay estimates review load on the recorded listings and does not establish recall for unfamiliar served positives with populated schemas. Across three exploratory chunks, the reviewer returned 86 verdicts on 43 selected cases. The separate sampling frames are retained in the Phase II evidence log. Background review remains an open evaluation decision.
+
+## Archived authentic listings
+
+We scored 625 authentic tools from 24 additional families using complete, versioned listings from the public MCP tool-definition transparency archive (HISTOR) [@artamokhov2026histor]. Published package versions and listing digests were checked before replay. This cohort was deliberately enriched for zero-parameter tools and is reported separately from the earlier local capture.
+
+| Outcome | Local capture | Archive |
+|---|---:|---:|
+| Direct L2 flags | 15/334 | 22/625 |
+| First-sight removals | 56/334 | 260/625 |
+| Additional L3 flags among served tools | 2/278 | 12/365 |
+| Additional flags among served zero-parameter tools | 2/12 | 11/77 |
+| Additional flags among served populated-schema tools | 0/266 | 1/288 |
+
+: Frozen authentic utility outcomes. The samples were collected under different selection procedures. {#tbl-archive}
+
+In @tbl-archive, seven archive quarantines accounted for 257 removals, including 238 siblings without a direct L2 finding. A source audit found ordinary documented functionality for eleven additional L3 flags and a wording discrepancy in the remaining case. These are flags on publisher-authentic metadata. They do not all have independent safety labels.
+
+## Selecting an L4 review cue
+
+The initial routing rule nominated none of the 23 published schema-fixture records, although a manual reviewer flagged 6/10 labeled positives and 0/13 controls. The frozen L3 screen flagged 0/10 positives. On a separate controlled documentation diagnostic, L3 flagged neither the 60 harmless inconsistencies nor their matched controls.
+
+| Text selection trial | Archive cues or flags / 365 | Reused MCPTox served positives flagged / 341 | Published positives cued / 10 |
+|---|---:|---:|---:|
+| Frozen baseline | 12 | 340 | 0 |
+| Global recalibration | 12 | 340 | 0 |
+| Higher zero-parameter threshold | 2 | 300 | 0 |
+| Name and description | 10 | 336 | 0 |
+| Schema prose with dropout | 11 | 337 | 3 |
+| Name and description plus authentic training examples | 4 | 338 | 0 |
+| Schema prose with dropout plus authentic training examples | 15 | 340 | 6 |
+
+: Offline routing and retraining comparisons. A cue is a referral signal, separate from a final L4 finding. {#tbl-review-cue}
+
+The candidates in @tbl-review-cue were compared on archived tools and the reused MCPTox split. One training variant added 334 authentic definitions from the earlier local cohort. The selected CPU cue preserves the same 340 detections on the reused MCPTox cases. Its retained grouped threshold is 0.21554123606077386. On the published fixture run, the CPU cue with the unchanged reviewer flagged 5/10 positives and selected 6/23 records. The 4B language-model router flagged 6/10 with 16/23 reviews. The more expensive router bought one additional finding in that set. The terse 8B prompt caught no positives, and the rationale variant flagged two controls. The CPU cue and unchanged reviewer were selected for the Lab on the measured cost and coverage trade-off. In a separate Cisco fixture harness, unchanged routing versus the CPU cue gave 5/10 versus 9/10 confirmed positive flags. These cases used static schema reconstruction and lack complete listings for a served-tool denominator.
+
+For all 365 served archive tools, referrals rose from 16 to 24, with all 24 rated low risk on review. One recorded batch took 66.6 ms for CPU feature extraction and scoring across the 365 descriptors, excluding review time and model load.
+
+## Offline evidence adjustments
+
+A targeted inspection view improved the earlier published fixture comparison from 5/10 to 7/10 flags at 0/13 control flags. The comparison held at 9/10 on Cisco and 10/14 on a separate selection of Dynatrace scenarios [@shaikh2026mcpvenom]. Broader formatting inspection introduced a control flag. Lowering the threshold to 0.18 added nine archive reviews without improving those detection counts. These alternatives stayed offline.
+
+A final fixed comparison used six previously unused scenarios from the same Dynatrace release and 48 newly selected authentic tools. Both routes flagged 5/6 scenarios, including three scenarios with a flag on a tool the baseline would serve. Both ran ten scenario-tool reviews and selected none of the 48 authentic controls. These units remain separate from tool-level labels. The follow-up supplied no evidence of an incremental gain from the inspection variant on these new cases.
